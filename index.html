@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste de Excel & Power Query · 50 Questões</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060b14;
+    --surface: rgba(18, 28, 42, 0.65);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #e8eef5;
+    --muted: #8a9bb5;
+    --primary: #00d9a3;
+    --primary-2: #00b890;
+    --primary-glow: rgba(0, 217, 163, 0.35);
+    --accent: #fbbf24;
+    --success: #10b981;
+    --error: #f43f5e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .font-display { font-family: 'Sora', system-ui, sans-serif; }
+
+  /* Background */
+  .bg-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .bg-gradient {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0, 217, 163, 0.15), transparent 50%),
+      radial-gradient(ellipse 60% 80% at 90% 90%, rgba(251, 191, 36, 0.08), transparent 50%),
+      radial-gradient(ellipse 100% 50% at 50% 50%, rgba(20, 40, 60, 0.5), transparent 60%),
+      linear-gradient(180deg, #060b14 0%, #0a1322 50%, #060b14 100%);
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 70% 50% at 50% 50%, black 0%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 50% at 50% 50%, black 0%, transparent 80%);
+  }
+  .bg-blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float 20s ease-in-out infinite; }
+  .bg-blob.b1 { width: 500px; height: 500px; background: radial-gradient(circle, var(--primary) 0%, transparent 70%); top: -100px; left: -100px; opacity: 0.25; }
+  .bg-blob.b2 { width: 400px; height: 400px; background: radial-gradient(circle, var(--accent) 0%, transparent 70%); bottom: -50px; right: -50px; opacity: 0.15; animation-delay: -10s; }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(50px, -30px) scale(1.1); }
+    66% { transform: translate(-30px, 50px) scale(0.9); }
+  }
+
+  /* Floating formulas decoration */
+  .floating-formula {
+    position: absolute; font-family: 'Sora', sans-serif; font-weight: 600;
+    color: rgba(0, 217, 163, 0.07); font-size: 14px; pointer-events: none;
+    animation: floatFormula 15s ease-in-out infinite; white-space: nowrap;
+  }
+  @keyframes floatFormula {
+    0%, 100% { transform: translateY(0) rotate(-5deg); opacity: 0.4; }
+    50% { transform: translateY(-30px) rotate(5deg); opacity: 0.7; }
+  }
+
+  /* Glass cards */
+  .glass {
+    background: var(--surface);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+
+  /* Screens */
+  .screen { display: none; animation: fadeIn 0.5s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+    color: #00261d; font-weight: 700; padding: 14px 32px; border-radius: 14px;
+    border: none; cursor: pointer; transition: all 0.3s ease;
+    box-shadow: 0 8px 30px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    font-family: 'Sora', sans-serif; letter-spacing: 0.02em; position: relative; overflow: hidden;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.05); color: var(--text);
+    border: 1px solid var(--border-strong); padding: 14px 32px; border-radius: 14px;
+    cursor: pointer; transition: all 0.3s ease; font-family: 'Sora', sans-serif; font-weight: 600;
+  }
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1); border-color: var(--primary); transform: translateY(-1px);
+  }
+
+  /* Options */
+  .option {
+    display: flex; align-items: center; gap: 16px; padding: 18px 20px;
+    background: rgba(255, 255, 255, 0.03); border: 1.5px solid var(--border);
+    border-radius: 16px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: left; width: 100%; color: var(--text); font-family: 'Manrope', sans-serif;
+    font-size: 16px; font-weight: 500; position: relative; overflow: hidden;
+  }
+  .option:hover:not(.disabled) {
+    background: rgba(0, 217, 163, 0.08); border-color: rgba(0, 217, 163, 0.4); transform: translateX(4px);
+  }
+  .option .letter {
+    display: flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid var(--border-strong); border-radius: 10px;
+    font-family: 'Sora', sans-serif; font-weight: 700; font-size: 16px; flex-shrink: 0; transition: all 0.25s;
+  }
+  .option:hover:not(.disabled) .letter {
+    background: var(--primary); color: #00261d; border-color: var(--primary);
+  }
+  .option.correct {
+    background: rgba(16, 185, 129, 0.15); border-color: var(--success);
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+    animation: pulse-success 1.5s ease-in-out infinite;
+  }
+  .option.correct .letter { background: var(--success); color: white; border-color: var(--success); }
+  .option.incorrect { background: rgba(244, 63, 94, 0.15); border-color: var(--error); }
+  .option.incorrect .letter { background: var(--error); color: white; border-color: var(--error); }
+  .option.disabled { cursor: not-allowed; }
+  .option.disabled:not(.correct):not(.incorrect) { opacity: 0.5; }
+  @keyframes pulse-success {
+    0%, 100% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.2); }
+    50% { box-shadow: 0 0 50px rgba(16, 185, 129, 0.45); }
+  }
+
+  /* Progress bar */
+  .progress-track { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 999px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 20px var(--primary-glow);
+  }
+
+  /* Question transition */
+  .question-card { animation: slideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Result ring */
+  .result-ring-bg { stroke: rgba(255, 255, 255, 0.08); }
+  .result-ring-fill { stroke-linecap: round; transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  /* Particles */
+  .particle { position: absolute; pointer-events: none; border-radius: 50%; animation: particleRise 1.2s ease-out forwards; }
+  @keyframes particleRise {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), -120px) scale(0); opacity: 0; }
+  }
+
+  /* Stat cards */
+  .stat-card {
+    padding: 20px; border-radius: 16px; background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border); text-align: center; transition: all 0.3s;
+  }
+  .stat-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+  /* Review */
+  .review-item {
+    padding: 16px 20px; border-radius: 14px; background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border); border-left-width: 4px; transition: all 0.2s;
+  }
+  .review-item.correct { border-left-color: var(--success); }
+  .review-item.incorrect { border-left-color: var(--error); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 217, 163, 0.3); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 217, 163, 0.5); }
+
+  /* Logo */
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 20px var(--primary-glow);
+  }
+
+  .q-counter {
+    font-family: 'Sora', sans-serif; font-weight: 800; font-size: 13px;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  }
+  .q-counter strong { color: var(--primary); font-size: 15px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+    border-radius: 999px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .badge-primary {
+    background: rgba(0, 217, 163, 0.15); color: var(--primary);
+    border: 1px solid rgba(0, 217, 163, 0.3);
+  }
+
+  .option:nth-child(1) { animation: fadeUp 0.4s 0.05s both; }
+  .option:nth-child(2) { animation: fadeUp 0.4s 0.1s both; }
+  .option:nth-child(3) { animation: fadeUp 0.4s 0.15s both; }
+  .option:nth-child(4) { animation: fadeUp 0.4s 0.2s both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .feedback {
+    margin-top: 24px; padding: 16px 20px; border-radius: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 12px; animation: fadeUp 0.4s both;
+  }
+  .feedback.correct { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); color: #4ade80; }
+  .feedback.incorrect { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.4); color: #fb7185; }
+
+  .timer {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+    border-radius: 999px; font-family: 'Sora', sans-serif; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-dot {
+    width: 8px; height: 8px; background: var(--primary); border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-number {
+    font-family: 'Sora', sans-serif; font-weight: 800;
+    font-size: clamp(48px, 10vw, 88px); line-height: 1;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; letter-spacing: -0.04em;
+  }
+
+  .result-score {
+    font-family: 'Sora', sans-serif; font-weight: 800; font-size: 44px; line-height: 1;
+  }
+
+  @media (max-width: 640px) {
+    .option { padding: 14px 16px; font-size: 15px; }
+    .option .letter { width: 32px; height: 32px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-layer">
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-blob b1"></div>
+    <div class="bg-blob b2"></div>
+    <div class="floating-formula" style="top: 15%; left: 5%;">=PROCV(A2;B:D;2;FALSO)</div>
+    <div class="floating-formula" style="top: 70%; left: 8%; animation-delay: -5s;">=ÍNDICE(CORRESP())</div>
+    <div class="floating-formula" style="top: 25%; right: 8%; animation-delay: -3s;">=SEERRO(PROCV();0)</div>
+    <div class="floating-formula" style="top: 80%; right: 12%; animation-delay: -7s;">=FILTRO(A:A;B:B>10)</div>
+    <div class="floating-formula" style="top: 50%; left: 45%; animation-delay: -2s;">Power Query · M</div>
+  </div>
+
+  <header class="px-6 lg:px-12 py-6 flex items-center justify-between relative z-10">
+    <div class="flex items-center gap-3">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00261d" stroke-width="2.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="9" y1="3" x2="9" y2="21"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-display font-bold text-lg leading-none">DataSheet Test</div>
+        <div class="text-xs text-[var(--muted)] mt-1">Avaliação de Excel & Power Query</div>
+      </div>
+    </div>
+    <div id="headerTimer" class="timer" style="display:none;">
+      <span class="timer-dot"></span>
+      <span id="timerText">00:00</span>
+    </div>
+  </header>
+
+  <main class="px-6 lg:px-12 pb-16 relative z-10">
+
+    <!-- TELA INICIAL -->
+    <section id="startScreen" class="screen active">
+      <div class="max-w-5xl mx-auto pt-8 lg:pt-12">
+        <div class="badge badge-primary mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+          Teste de Proficiência · 50 Questões
+        </div>
+        <h1 class="font-display font-extrabold text-4xl md:text-6xl lg:text-7xl leading-[0.95] tracking-tight mb-6">
+          Domine o<br/>
+          <span style="background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Excel & Power Query</span>
+        </h1>
+        <p class="text-lg md:text-xl text-[var(--muted)] max-w-2xl mb-12 leading-relaxed">
+          Um teste completo com 50 questões sobre fórmulas, funções, Power Query e recursos avançados. Cada resposta vem com feedback imediato para acelerar seu aprendizado.
+        </p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+          <div class="glass p-5">
+            <div class="hero-number">50</div>
+            <div class="text-sm text-[var(--muted)] mt-2 font-medium">Questões</div>
+          </div>
+          <div class="glass p-5">
+            <div class="hero-number">~15</div>
+            <div class="text-sm text-[var(--muted)] mt-2 font-medium">Minutos</div>
+          </div>
+          <div class="glass p-5">
+            <div class="hero-number">4</div>
+            <div class="text-sm text-[var(--muted)] mt-2 font-medium">Alternativas</div>
+          </div>
+          <div class="glass p-5">
+            <div class="hero-number">70%</div>
+            <div class="text-sm text-[var(--muted)] mt-2 font-medium">Aprovação</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+          <button class="btn-primary text-lg" onclick="startQuiz()">
+            Iniciar Teste
+            <svg style="display:inline-block;vertical-align:middle;margin-left:8px;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+          <span class="text-sm text-[var(--muted)]">Sem cadastro · Resultado imediato</span>
+        </div>
+
+        <div class="mt-16 glass p-8">
+          <div class="text-xs uppercase tracking-widest text-[var(--muted)] mb-4 font-semibold">Tópicos abordados</div>
+          <div class="flex flex-wrap gap-3">
+            <span class="badge badge-primary">PROCV / PROCX / PROCH</span>
+            <span class="badge badge-primary">ÍNDICE + CORRESP</span>
+            <span class="badge badge-primary">SOMASE / SOMASES</span>
+            <span class="badge badge-primary">CONT.SE / CONT.SES</span>
+            <span class="badge badge-primary">SE / SEERRO</span>
+            <span class="badge badge-primary">FILTRO / CLASSIFICAR</span>
+            <span class="badge badge-primary">Power Query</span>
+            <span class="badge badge-primary">Tabela Dinâmica</span>
+            <span class="badge badge-primary">Funções de Texto</span>
+            <span class="badge badge-primary">Funções de Data</span>
+            <span class="badge badge-primary">Referências</span>
+            <span class="badge badge-primary">Tratamento de Erros</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA DO QUIZ -->
+    <section id="quizScreen" class="screen">
+      <div class="max-w-3xl mx-auto pt-4">
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-3">
+            <div class="q-counter">Questão <strong id="currentNum">1</strong> de <span id="totalNum">50</span></div>
+            <div class="q-counter">Acertos: <strong id="currentScore">0</strong></div>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="questionCard" class="glass p-6 md:p-10 question-card">
+          <div class="flex items-start gap-4 mb-8">
+            <div class="font-display font-extrabold text-3xl md:text-4xl flex-shrink-0" style="background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;" id="questionNumber">01</div>
+            <h2 id="questionText" class="font-display font-semibold text-xl md:text-2xl leading-snug flex-1 pt-1"></h2>
+          </div>
+
+          <div id="optionsContainer" class="space-y-3"></div>
+
+          <div id="feedbackContainer"></div>
+
+          <div class="mt-8 flex justify-end" id="nextButtonContainer" style="display:none;">
+            <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">
+              Próxima
+              <svg style="display:inline-block;vertical-align:middle;margin-left:8px;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA DE RESULTADO -->
+    <section id="resultScreen" class="screen">
+      <div class="max-w-4xl mx-auto pt-4">
+        <div class="text-center mb-10">
+          <div class="badge badge-primary mb-6">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+            Teste Concluído
+          </div>
+          <h1 class="font-display font-extrabold text-4xl md:text-6xl mb-4" id="resultTitle">Resultado</h1>
+          <p class="text-lg text-[var(--muted)] max-w-xl mx-auto" id="resultSubtitle"></p>
+        </div>
+
+        <div class="glass p-8 md:p-12 mb-8">
+          <div class="flex flex-col md:flex-row items-center gap-10">
+            <div class="relative" style="width: 200px; height: 200px;">
+              <svg width="200" height="200" viewBox="0 0 200 200">
+                <defs>
+                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00d9a3"/>
+                    <stop offset="100%" stop-color="#fbbf24"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="85" class="result-ring-bg" stroke-width="12" fill="none"/>
+                <circle id="resultRing" cx="100" cy="100" r="85" class="result-ring-fill" stroke="url(#ringGradient)" stroke-width="12" fill="none" transform="rotate(-90 100 100)" stroke-dasharray="534.07" stroke-dashoffset="534.07"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <div class="result-score" id="resultPercent">0%</div>
+                <div class="text-xs text-[var(--muted)] uppercase tracking-widest mt-1">Aproveitamento</div>
+              </div>
+            </div>
+
+            <div class="flex-1 grid grid-cols-2 gap-4 w-full">
+              <div class="stat-card">
+                <div class="text-3xl font-display font-bold text-[var(--success)]" id="statCorrect">0</div>
+                <div class="text-sm text-[var(--muted)] mt-1">Acertos</div>
+              </div>
+              <div class="stat-card">
+                <div class="text-3xl font-display font-bold text-[var(--error)]" id="statIncorrect">0</div>
+                <div class="text-sm text-[var(--muted)] mt-1">Erros</div>
+              </div>
+              <div class="stat-card">
+                <div class="text-3xl font-display font-bold" id="statTime">00:00</div>
+                <div class="text-sm text-[var(--muted)] mt-1">Tempo Total</div>
+              </div>
+              <div class="stat-card">
+                <div class="text-3xl font-display font-bold text-[var(--accent)]" id="statGrade">—</div>
+                <div class="text-sm text-[var(--muted)] mt-1">Classificação</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 mb-8">
+          <button class="btn-primary flex-1" onclick="toggleReview()">
+            <span id="reviewToggleText">Revisar Respostas</span>
+          </button>
+          <button class="btn-secondary flex-1" onclick="restartQuiz()">
+            Refazer Teste
+          </button>
+        </div>
+
+        <div id="reviewSection" style="display:none;" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Banco de questões
+    const questions = [
+      { q: "Qual fórmula procura um valor na primeira coluna e retorna um resultado de outra coluna?", o: ["SOMASES", "PROCV", "CONT.SE", "FILTRO"], a: 1 },
+      { q: "Na fórmula PROCV, o último argumento FALSO significa:", o: ["Busca aproximada", "Busca exata", "Ignorar erros", "Retornar texto"], a: 1 },
+      { q: "Qual combinação substitui o PROCV de forma mais flexível?", o: ["SOMA + SE", "ÍNDICE + CORRESP", "FILTRO + ORDENAR", "MÉDIA + SE"], a: 1 },
+      { q: "A função CORRESP retorna:", o: ["Um valor encontrado", "Uma posição", "Uma soma", "Uma média"], a: 1 },
+      { q: "Qual função retorna o valor localizado em uma linha e coluna específicas?", o: ["ÍNDICE", "CONT.SE", "SE", "PROCURAR"], a: 0 },
+      { q: "A função INDIRETO serve para:", o: ["Converter texto em referência", "Somar células", "Filtrar dados", "Ordenar listas"], a: 0 },
+      { q: "Qual função soma valores com apenas uma condição?", o: ["SOMASES", "SOMA", "SOMASE", "SUBTOTAL"], a: 2 },
+      { q: "Qual função soma valores com múltiplas condições?", o: ["SOMASES", "SOMASE", "CONT.SE", "PROCV"], a: 0 },
+      { q: "Qual função conta células que atendem uma condição?", o: ["CONT.SE", "SOMASE", "MÉDIASE", "CORRESP"], a: 0 },
+      { q: "Qual função conta utilizando várias condições?", o: ["CONT.SE", "CONT.SES", "SOMASES", "FILTRO"], a: 1 },
+      { q: "Qual função retorna um valor se a condição for verdadeira e outro se for falsa?", o: ["PROCV", "SE", "CORRESP", "INDIRETO"], a: 1 },
+      { q: "O erro #N/D geralmente indica:", o: ["Divisão por zero", "Valor não encontrado", "Referência inválida", "Texto incorreto"], a: 1 },
+      { q: "Qual função é usada para tratar erros?", o: ["SOMA", "SEERRO", "MÉDIA", "FILTRO"], a: 1 },
+      { q: "Qual função localiza texto dentro de outro texto?", o: ["LOCALIZAR", "SOMASE", "CONT.SE", "CLASSIFICAR"], a: 0 },
+      { q: "O Power Query é utilizado principalmente para:", o: ["Criar gráficos", "Transformar e tratar dados", "Fazer cálculos financeiros", "Criar macros"], a: 1 },
+      { q: "Qual comando do Power Query remove linhas duplicadas?", o: ["Mesclar", "Remover Duplicatas", "Agrupar", "Transpor"], a: 1 },
+      { q: "Qual recurso combina tabelas no Power Query?", o: ["Dividir Coluna", "Agrupar", "Mesclar Consultas", "Preencher"], a: 2 },
+      { q: "O comando \"Anexar Consultas\" serve para:", o: ["Juntar colunas", "Empilhar tabelas", "Criar gráficos", "Filtrar registros"], a: 1 },
+      { q: "Qual função retorna a data atual?", o: ["AGORA()", "DATA()", "HOJE()", "ANO()"], a: 2 },
+      { q: "Qual função retorna data e hora atuais?", o: ["AGORA()", "HOJE()", "DATA()", "TEMPO()"], a: 0 },
+      { q: "Qual função retorna o maior valor de uma lista?", o: ["MÁXIMO", "MENOR", "MÉDIA", "CONTAR"], a: 0 },
+      { q: "Qual função retorna o menor valor?", o: ["MÁXIMO", "MENOR", "MÍNIMO", "CONT.SE"], a: 2 },
+      { q: "Qual função calcula a média?", o: ["MÉDIA", "SOMA", "CONTAR", "SE"], a: 0 },
+      { q: "Qual função retorna a quantidade de células numéricas?", o: ["CONT.VALORES", "CONTAR", "CONT.SE", "SOMA"], a: 1 },
+      { q: "Qual função conta células preenchidas?", o: ["CONTAR", "CONT.VALORES", "SOMASE", "CORRESP"], a: 1 },
+      { q: "Em uma Tabela Dinâmica, é possível:", o: ["Apenas visualizar dados", "Resumir e analisar informações", "Criar macros", "Criar consultas SQL"], a: 1 },
+      { q: "O atalho CTRL + T serve para:", o: ["Criar uma tabela", "Salvar arquivo", "Abrir Power Query", "Inserir gráfico"], a: 0 },
+      { q: "O símbolo $ em uma referência significa:", o: ["Referência absoluta", "Referência relativa", "Erro de fórmula", "Formatação"], a: 0 },
+      { q: "Qual referência permanece fixa ao copiar fórmulas?", o: ["Relativa", "Absoluta", "Mista", "Dinâmica"], a: 1 },
+      { q: "Qual função retorna o número da linha de uma referência?", o: ["LIN", "COL", "CORRESP", "ÍNDICE"], a: 0 },
+      { q: "Qual função retorna o número da coluna?", o: ["COL", "LIN", "ÍNDICE", "SE"], a: 0 },
+      { q: "A função FILTRO permite:", o: ["Ordenar dados", "Retornar registros conforme critérios", "Criar gráficos", "Mesclar tabelas"], a: 1 },
+      { q: "A função CLASSIFICAR serve para:", o: ["Procurar valores", "Ordenar resultados", "Contar registros", "Agrupar dados"], a: 1 },
+      { q: "Qual função une textos?", o: ["CONCAT", "SOMA", "MÉDIA", "FILTRO"], a: 0 },
+      { q: "Qual função retorna o comprimento de um texto?", o: ["TEXTO", "NÚM.CARACT", "CONCAT", "VALOR"], a: 1 },
+      { q: "Qual função converte texto em número?", o: ["TEXTO", "VALOR", "CONCAT", "DIREITA"], a: 1 },
+      { q: "Qual função extrai caracteres da esquerda?", o: ["ESQUERDA", "DIREITA", "EXT.TEXTO", "TEXTO"], a: 0 },
+      { q: "Qual função extrai caracteres da direita?", o: ["ESQUERDA", "TEXTO", "DIREITA", "LOCALIZAR"], a: 2 },
+      { q: "Qual função retorna parte do texto a partir de uma posição?", o: ["EXT.TEXTO", "SOMASE", "PROCV", "CONT.SE"], a: 0 },
+      { q: "O Power Query utiliza qual linguagem?", o: ["VBA", "SQL", "M", "Python"], a: 2 },
+      { q: "Qual recurso atualiza automaticamente consultas do Power Query?", o: ["Atualizar Tudo", "Salvar Como", "Mesclar", "Agrupar"], a: 0 },
+      { q: "Qual função procura horizontalmente?", o: ["PROCV", "PROCX", "PROCH", "ÍNDICE"], a: 2 },
+      { q: "Qual função moderna substitui PROCV e PROCH?", o: ["PROCX", "FILTRO", "CORRESP", "INDIRETO"], a: 0 },
+      { q: "Qual função retorna a posição de um valor em uma matriz?", o: ["SOMASE", "CORRESP", "MÉDIASE", "PROCV"], a: 1 },
+      { q: "Qual função calcula média com condição?", o: ["MÉDIASE", "SOMASE", "CONT.SE", "MÁXIMO"], a: 0 },
+      { q: "Qual recurso do Power Query permite resumir registros?", o: ["Agrupar Por", "Anexar", "Mesclar", "Filtrar"], a: 0 },
+      { q: "O erro #DIV/0! ocorre quando:", o: ["Valor não encontrado", "Divisão por zero", "Referência inválida", "Fórmula incorreta"], a: 1 },
+      { q: "Qual função retorna verdadeiro ou falso?", o: ["SOMA", "LÓGICO", "SE", "E"], a: 3 },
+      { q: "Qual função verifica se várias condições são verdadeiras?", o: ["OU", "E", "NÃO", "PROCV"], a: 1 },
+      { q: "Qual é a principal vantagem do Power Query?", o: ["Criar apresentações", "Automatizar tratamento de dados", "Criar macros VBA", "Fazer backups"], a: 1 }
+    ];
+
+    let state = {
+      currentIndex: 0,
+      answers: [],
+      startTime: null,
+      endTime: null,
+      timerInterval: null,
+      answered: false
+    };
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuiz() {
+      state.currentIndex = 0;
+      state.answers = [];
+      state.startTime = Date.now();
+      state.endTime = null;
+      state.answered = false;
+      document.getElementById('headerTimer').style.display = 'flex';
+      startTimer();
+      showScreen('quizScreen');
+      renderQuestion();
+    }
+
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(updateTimer, 1000);
+      updateTimer();
+    }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+      const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      const s = String(elapsed % 60).padStart(2, '0');
+      document.getElementById('timerText').textContent = `${m}:${s}`;
+    }
+
+    function updateProgress() {
+      const answered = state.answers.filter(a => a).length;
+      const percent = (answered / questions.length) * 100;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+    }
+
+    function renderQuestion() {
+      const q = questions[state.currentIndex];
+      const num = state.currentIndex + 1;
+
+      document.getElementById('currentNum').textContent = num;
+      document.getElementById('currentScore').textContent = state.answers.filter(a => a && a.correct).length;
+      updateProgress();
+
+      const card = document.getElementById('questionCard');
+      card.classList.remove('question-card');
+      void card.offsetWidth;
+      card.classList.add('question-card');
+
+      document.getElementById('questionNumber').textContent = String(num).padStart(2, '0');
+      document.getElementById('questionText').textContent = q.q;
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.o.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(i);
+        container.appendChild(btn);
+      });
+
+      document.getElementById('feedbackContainer').innerHTML = '';
+      document.getElementById('nextButtonContainer').style.display = 'none';
+      state.answered = false;
+    }
+
+    function selectAnswer(index) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = questions[state.currentIndex];
+      const isCorrect = index === q.a;
+
+      const options = document.querySelectorAll('#optionsContainer .option');
+      options.forEach((opt, i) => {
+        opt.classList.add('disabled');
+        if (i === q.a) opt.classList.add('correct');
+        else if (i === index && !isCorrect) opt.classList.add('incorrect');
+      });
+
+      state.answers[state.currentIndex] = { selected: index, correct: isCorrect };
+
+      const fb = document.getElementById('feedbackContainer');
+      if (isCorrect) {
+        fb.innerHTML = `
+          <div class="feedback correct">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            <div>
+              <div class="font-bold">Resposta correta!</div>
+              <div class="text-sm opacity-80 mt-1">${q.o[q.a]}</div>
+            </div>
+          </div>`;
+        spawnParticles();
+      } else {
+        fb.innerHTML = `
+          <div class="feedback incorrect">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            <div>
+              <div class="font-bold">Resposta incorreta</div>
+              <div class="text-sm opacity-80 mt-1">A resposta correta é: <strong>${['A','B','C','D'][q.a]}) ${q.o[q.a]}</strong></div>
+            </div>
+          </div>`;
+      }
+
+      document.getElementById('currentScore').textContent = state.answers.filter(a => a && a.correct).length;
+      updateProgress();
+
+      const isLast = state.currentIndex === questions.length - 1;
+      document.getElementById('nextBtn').innerHTML = isLast
+        ? `Ver Resultado <svg style="display:inline-block;vertical-align:middle;margin-left:8px;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`
+        : `Próxima <svg style="display:inline-block;vertical-align:middle;margin-left:8px;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+      document.getElementById('nextButtonContainer').style.display = 'flex';
+    }
+
+    function spawnParticles() {
+      const card = document.getElementById('questionCard');
+      const colors = ['#00d9a3', '#fbbf24', '#10b981', '#4ade80'];
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 8 + 4;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = `${50 + (Math.random() - 0.5) * 60}%`;
+        p.style.top = '50%';
+        p.style.setProperty('--tx', `${(Math.random() - 0.5) * 300}px`);
+        p.style.animationDuration = `${0.8 + Math.random() * 0.6}s`;
+        card.appendChild(p);
+        setTimeout(() => p.remove(), 1500);
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex === questions.length - 1) {
+        finishQuiz();
+        return;
+      }
+      state.currentIndex++;
+      renderQuestion();
+    }
+
+    function finishQuiz() {
+      state.endTime = Date.now();
+      clearInterval(state.timerInterval);
+
+      const correct = state.answers.filter(a => a && a.correct).length;
+      const total = questions.length;
+      const percent = Math.round((correct / total) * 100);
+      const elapsed = Math.floor((state.endTime - state.startTime) / 1000);
+      const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      const s = String(elapsed % 60).padStart(2, '0');
+
+      // Anima o anel
+      const circumference = 534.07;
+      const offset = circumference * (1 - percent / 100);
+      const ring = document.getElementById('resultRing');
+      ring.style.strokeDashoffset = circumference;
+      setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+      // Anima números
+      animateNumber('resultPercent', 0, percent, 1500, v => `${v}%`);
+      animateNumber('statCorrect', 0, correct, 1200);
+      animateNumber('statIncorrect', 0, total - correct, 1200);
+      document.getElementById('statTime').textContent = `${m}:${s}`;
+
+      // Classificação
+      let grade, title, subtitle;
+      if (percent >= 90) {
+        grade = 'Excelente';
+        title = 'Domínio Avançado';
+        subtitle = 'Você demonstrou conhecimento sólido em Excel e Power Query. Parabéns!';
+      } else if (percent >= 70) {
+        grade = 'Aprovado';
+        title = 'Bom Desempenho';
+        subtitle = 'Você foi aprovado! Revise os erros para alcançar a excelência.';
+      } else if (percent >= 50) {
+        grade = 'Regular';
+        title = 'Continue Praticando';
+        subtitle = 'Você acertou mais da metade. Reforce os conceitos que errou.';
+      } else {
+        grade = 'Reprovado';
+        title = 'Precisa Estudar';
+        subtitle = 'Não desanime. Revise os fundamentos e tente novamente.';
+      }
+      document.getElementById('statGrade').textContent = grade;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultSubtitle').textContent = subtitle;
+
+      buildReview();
+      document.getElementById('headerTimer').style.display = 'none';
+      showScreen('resultScreen');
+    }
+
+    function animateNumber(id, from, to, duration, formatter = v => v) {
+      const el = document.getElementById(id);
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(from + (to - from) * eased);
+        el.textContent = formatter(val);
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function buildReview() {
+      const container = document.getElementById('reviewSection');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      questions.forEach((q, i) => {
+        const ans = state.answers[i];
+        const isCorrect = ans && ans.correct;
+        const item = document.createElement('div');
+        item.className = `review-item ${isCorrect ? 'correct' : 'incorrect'}`;
+        item.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-sm ${isCorrect ? 'bg-[rgba(16,185,129,0.2)] text-[var(--success)]' : 'bg-[rgba(244,63,94,0.2)] text-[var(--error)]'}">${i + 1}</div>
+            <div class="flex-1">
+              <div class="font-semibold mb-2">${q.q}</div>
+              <div class="text-sm space-y-1">
+                ${!isCorrect && ans ? `<div class="text-[var(--error)]">Sua resposta: ${letters[ans.selected]}) ${q.o[ans.selected]}</div>` : ''}
+                <div class="text-[var(--success)]">Resposta correta: ${letters[q.a]}) ${q.o[q.a]}</div>
+              </div>
+            </div>
+            <div class="flex-shrink-0">
+              ${isCorrect
+                ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>'
+                : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function toggleReview() {
+      const section = document.getElementById('reviewSection');
+      const btn = document.getElementById('reviewToggleText');
+      if (section.style.display === 'none') {
+        section.style.display = 'block';
+        btn.textContent = 'Ocultar Respostas';
+        setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      } else {
+        section.style.display = 'none';
+        btn.textContent = 'Revisar Respostas';
+      }
+    }
+
+    function restartQuiz() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      document.getElementById('reviewSection').style.display = 'none';
+      document.getElementById('reviewToggleText').textContent = 'Revisar Respostas';
+      document.getElementById('headerTimer').style.display = 'none';
+      showScreen('startScreen');
+    }
+
+    // Inicialização
+    document.getElementById('totalNum').textContent = questions.length;
+  </script>
+</body>
+</html>
